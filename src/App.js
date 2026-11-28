@@ -5,7 +5,6 @@ const SHEET_URL = "https://script.google.com/macros/s/AKfycbzk8jk4_bpH_M0WEpqdLk
 const ADMIN_WA = "201119947744";
 const HELP_MESSENGER = "agialhospital";
 
-
 const getImageUrl = (url) => {
   if (!url) return 'https://via.placeholder.com/300x400?text=Doctor';
   try {
@@ -116,7 +115,7 @@ export default function App() {
     const b64 = await toBase64(data.receipt);
     let receiptLink = "";
     try {
-      const res = await fetch(SHEET_URL, { method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({ specialty: specialtiesMap[data.specialty]?.name || '', doctor: data.doctorObj.name, nationality: data.nationality, price: currentPrice, note: data.doctorObj.note, fullName: data.fullName, phone: data.phone, email: data.email, nationalId: data.nationalId, signature: data.signature, agree: "موافق - Agreed", receiptName: data.receipt.name, receiptType: 'image/jpeg', receiptBase64: b64 }) });
+      const res = await fetch(SHEET_URL, { method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({ specialty: specialtiesMap[data.specialty]?.name || '', doctor: data.doctorObj.name, nationality: data.nationality, price: currentPrice, note: data.doctorObj.notes?.[data.nationality] || '', fullName: data.fullName, phone: data.phone, email: data.email, nationalId: data.nationalId, signature: data.signature, agree: "موافق - Agreed", receiptName: data.receipt.name, receiptType: 'image/jpeg', receiptBase64: b64 }) });
       const j = await res.json();
       receiptLink = j.receiptUrl || "";
     } catch(e) { receiptLink = "Check Sheet"; }
@@ -203,7 +202,11 @@ Signature: ${data.signature}
           <div className="price-box" style={{background:'#1A2332', color:'#FFFFFF', border:'1px solid #2A3441', padding:'16px', borderRadius:'12px'}}>
             <div style={{color:'#FFFFFF', fontSize:'14px', opacity:0.9}}>{data.doctorObj.name}</div>
             <h2 style={{color:'#FFFFFF', margin:'8px 0'}}>السعر / Price: {currentPrice}</h2>
-            {data.doctorObj.note && <div style={{background:'#2A3441', color:'#FFFFFF', padding:'12px', borderRadius:'8px', marginTop:'12px', fontSize:'13px', border:'1px solid #3A4451', lineHeight:'1.6'}}>📌 {isForeign ? (data.doctorObj.noteEn || data.doctorObj.note) : data.doctorObj.note}</div>}
+            {(() => {
+              const finalNote = data.doctorObj.notes?.[data.nationality] || '';
+              if (!finalNote) return null;
+              return <div style={{background:'#2A3441', color:'#FFFFFF', padding:'12px', borderRadius:'8px', marginTop:'12px', fontSize:'13px', border:'1px solid #3A4451', lineHeight:'1.6'}}>📌 {finalNote}</div>;
+            })()}
           </div>
         }
         <button className="btn-primary" disabled={!data.nationality} onClick={()=>setStep(3)}>متابعة للإقرار والدفع / Continue to Consent & Payment</button>
