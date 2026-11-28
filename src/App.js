@@ -63,7 +63,14 @@ export default function App() {
   });
   specialtiesMap['help'] = { name: "❓ أحتاج مساعدة / Need Help", isHelp: true, doctors: [] };
 
-  const currentPrice = (data.doctorObj && data.nationality) ? (isForeign ? data.doctorObj.price.foreign : (data.nationality==='outside' ? data.doctorObj.price.outside : data.doctorObj.price.inside)) : null;
+  const currentPrice = (() => {
+    if (!data.doctorObj || !data.nationality) return null;
+    if (data.nationality === 'egy_inside') return data.doctorObj.price.egyInside;
+    if (data.nationality === 'egy_outside') return data.doctorObj.price.egyOutside;
+    if (data.nationality === 'arab') return data.doctorObj.price.arab;
+    if (data.nationality === 'foreign') return data.doctorObj.price.foreign;
+    return null;
+  })();
 
   const getValidationError = () => {
     if(isForeign){
@@ -172,9 +179,10 @@ Signature: ${data.signature}
         <h3>الجنسية / Nationality</h3>
         <select className="select-box" value={data.nationality} onChange={e=>setData({...data, nationality: e.target.value})}>
           <option value="">-- اختر / Choose --</option>
-          <option value="inside">عربي (داخل مصر)</option>
-          <option value="outside">عربي (خارج مصر)</option>
-          <option value="foreign">اجنبي / Foreigner</option>
+          <option value="egy_inside">مصري (داخل مصر)</option>
+          <option value="egy_outside">مصري (خارج مصر) - 25$</option>
+          <option value="arab">عربي (داخل أو خارج مصر)</option>
+          <option value="foreign">أجنبي / Foreigner</option>
         </select>
         {currentPrice && data.nationality && 
           <div className="price-box" style={{background:'#1A2332', color:'#FFFFFF', border:'1px solid #2A3441', padding:'16px', borderRadius:'12px'}}>
