@@ -5,7 +5,7 @@ const SHEET_URL = "https://script.google.com/macros/s/AKfycbzk8jk4_bpH_M0WEpqdLk
 const ADMIN_WA = "201119947744";
 const HELP_MESSENGER = "agialhospital";
 
-// ده بس اللي اتضاف عشان الصور تظهر
+
 const getImageUrl = (url) => {
   if (!url) return 'https://via.placeholder.com/300x400?text=Doctor';
   try {
@@ -195,7 +195,7 @@ Signature: ${data.signature}
         <select className="select-box" value={data.nationality} onChange={e=>setData({...data, nationality: e.target.value})}>
           <option value="">-- اختر / Choose --</option>
           <option value="egy_inside">مصري (داخل مصر)</option>
-          <option value="egy_outside">مصري (خارج مصر) - 25$</option>
+          <option value="egy_outside">مصري (خارج مصر) </option>
           <option value="arab">عربي (داخل أو خارج مصر)</option>
           <option value="foreign">أجنبي / Foreigner</option>
         </select>
