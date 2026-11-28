@@ -180,7 +180,7 @@ Signature: ${data.signature}
         <select className="select-box" value={data.nationality} onChange={e=>setData({...data, nationality: e.target.value})}>
           <option value="">-- اختر / Choose --</option>
           <option value="egy_inside">مصري (داخل مصر)</option>
-          <option value="egy_outside">مصري (خارج مصر) - 25$</option>
+          <option value="egy_outside">مصري (خارج مصر) - </option>
           <option value="arab">عربي (داخل أو خارج مصر)</option>
           <option value="foreign">أجنبي / Foreigner</option>
         </select>
