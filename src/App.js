@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import './App.css';
 
-const SHEET_URL = "https://script.google.com/macros/s/AKfycbwB3zkdGDVHEp9B6M-npcNbO5ayQsSW6BbbtXRuBnhvbmVdt3jfTZWPHohv562EbYavbg/exec";
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbzk8jk4_bpH_M0WEpqdLkVHmmyffT2-7Pc6ZEZ7qjUmR8YZEtjPTvkGM0HzTskvn2s4/exec";
 const ADMIN_WA = "201119947744";
 const HELP_MESSENGER = "agialhospital";
 
@@ -147,14 +147,24 @@ Signature: ${data.signature}
         <span className="step-badge">الخطوة 1 من 3 / Step 1 of 3</span>
         <h3>اختار التخصص / Choose Specialty</h3>
         <div style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:'10px'}}>
-          {Object.keys(specialtiesMap).map(k=><button key={k} onClick={()=>{ if(specialtiesMap[k].isHelp){ window.open(`https://m.me/${HELP_MESSENGER}`, '_blank'); return;} setData({...data, specialty:k, doctorObj:null}); }} className="select-box" style={{background: data.specialty===k ? '#1A3A6D':'#FAFBFD', color: data.specialty===k?'white':'black', fontSize:'13px', padding:'10px'}}>{specialtiesMap[k].name}</button>)}
+          {Object.keys(specialtiesMap).map(k=><button key={k} onClick={()=>{ if(specialtiesMap[k].isHelp){ window.open(`https://m.me/${HELP_MESSENGER}`, '_blank'); return;} setData({...data, specialty:k, doctorObj:null}); setStep(1.5); }} className="select-box" style={{background: data.specialty===k ? '#1A3A6D':'#FAFBFD', color: data.specialty===k?'white':'black', fontSize:'13px', padding:'10px'}}>{specialtiesMap[k].name}</button>)}
         </div>
-        <h4 style={{marginTop:'15px'}}>اختار الدكتور / Choose Doctor</h4>
-        <select className="select-box" value={data.doctorObj?.name || ''} onChange={e=>{ const obj = specialtiesMap[data.specialty]?.doctors.find(d=>d.name===e.target.value); setData({...data, doctorObj: obj}); }}>
-          <option value="">-- اختر / Choose --</option>
-          {specialtiesMap[data.specialty]?.doctors?.map(d=><option key={d.name} value={d.name}>{d.name}</option>)}
-        </select>
-        <button className="btn-primary" disabled={!data.doctorObj} onClick={()=>setStep(2)}>التالي / Next</button>
+      </div>}
+
+      {step===1.5 && <div className="card">
+        <span className="step-badge">اختار الدكتور / Choose Doctor</span>
+        <h3>{specialtiesMap[data.specialty]?.name}</h3>
+        <button onClick={()=>setStep(1)} style={{background:'none', border:'none', color:'#1A3A6D', cursor:'pointer', fontWeight:'bold'}}>← رجوع / Back</button>
+        <div style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:'12px', marginTop:'12px'}}>
+          {specialtiesMap[data.specialty]?.doctors?.map(d=>(
+            <div key={d.name} onClick={()=>{ setData({...data, doctorObj: d}); setStep(2); }} style={{border:'1px solid #ddd', borderRadius:'12px', padding:'10px', cursor:'pointer', textAlign:'center', background:'#fff'}}>
+              <img src={d.imageUrl || 'https://via.placeholder.com/300x300?text=Doctor'} alt={d.name} style={{width:'100%', height:'130px', objectFit:'cover', borderRadius:'8px'}} />
+              <b style={{display:'block', marginTop:'8px', fontSize:'14px'}}>{d.name}</b>
+              {d.bio && <small style={{color:'#666', display:'block', marginTop:'4px'}}>{d.bio}</small>}
+              <div style={{marginTop:'8px', background:'#1A3A6D', color:'white', padding:'6px', borderRadius:'6px', fontSize:'12px'}}>اختر / Select</div>
+            </div>
+          ))}
+        </div>
       </div>}
 
       {step===2 && <div className="card">
