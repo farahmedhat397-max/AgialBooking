@@ -46,6 +46,7 @@ export default function App() {
   const [step, setStep] = useState(1);
   const [data, setData] = useState({ specialty: '', doctorObj: null, nationality: '', fullName: '', phone: '', email: '', nationalId: '', signature: '', agree: false, receipt: null, previewUrl: null });
   const [sending, setSending] = useState(false);
+  const [lastWaUrl, setLastWaUrl] = useState('');
   const isForeign = data.nationality === 'foreign';
 
   const track = (stepName) => {
@@ -111,6 +112,39 @@ export default function App() {
     const err = getValidationError();
     if(err){ alert(err); return; }
     setSending(true);
+
+    // === 1. جهزي رسالة الواتساب فوراً قبل أي انتظار ===
+    // بنستخدم لينك مؤقت من غير الإيصال الأول عشان نفتح الواتساب
+    const tempMsg = isForeign ? 
+`🔔 New Booking - Agial
+Specialty: ${specialtiesMap[data.specialty]?.name || ''}
+Doctor: ${data.doctorObj.name}
+Price: ${currentPrice}
+Name: ${data.fullName}
+Phone / WhatsApp: ${data.phone}
+Email: ${data.email}
+National ID / Passport: ${data.nationalId}
+Signature: ${data.signature}
+📎 Receipt: Uploading...` 
+:
+`🔔 حجز جديد - أجيال
+التخصص: ${specialtiesMap[data.specialty]?.name || ''}
+الدكتور: ${data.doctorObj.name}
+السعر: ${currentPrice}
+الاسم: ${data.fullName}
+الهاتف: ${data.phone}
+البريد الإلكتروني: ${data.email}
+الرقم القومي: ${data.nationalId}
+📎 الإيصال: جاري الرفع...`;
+
+    const tempUrl = `https://api.whatsapp.com/send?phone=${ADMIN_WA}&text=${encodeURIComponent(tempMsg)}`;
+    
+    // === 2. الحركة السحرية: افتحي تاب فاضي في نفس لحظة الدوسة ===
+    // المتصفح مستحيل يعمل بلوك لتااب اتفتح في نفس الكليكة
+    const waWindow = window.open('about:blank', '_blank');
+    setLastWaUrl(tempUrl);
+
+    // === 3. دلوقتي ابعتي الداتا للشيت براحتك في الخلفية ===
     const toBase64 = f => new Promise(r => { const rd = new FileReader(); rd.readAsDataURL(f); rd.onload = () => r(rd.result.split(',')[1]); });
     const b64 = await toBase64(data.receipt);
     let receiptLink = "";
@@ -142,7 +176,16 @@ Signature: ${data.signature}
 الرقم القومي: ${data.nationalId}
 📎 الإيصال: ${receiptLink}`;
 
-    window.open(`https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(msg)}`, '_blank');
+    const finalUrl = `https://api.whatsapp.com/send?phone=${ADMIN_WA}&text=${encodeURIComponent(msg)}`;
+    setLastWaUrl(finalUrl);
+
+    // === 4. حولي التاب اللي فتحناه من بدري للينك النهائي بالداتا الكاملة ===
+    if (waWindow) {
+      waWindow.location.href = finalUrl;
+    } else {
+      // لو المتصفح عنيد وعمل بلوك للتاب، افتحي في نفس الصفحة
+      window.location.href = finalUrl;
+    }
     setStep(4);
     setSending(false);
   };
@@ -287,7 +330,14 @@ Signature: ${data.signature}
         {validationError && <p style={{color:'#D32F2F', fontSize:'12px', textAlign:'center', marginTop:'8px'}}>⚠️ {validationError}</p>}
       </div>}
 
-      {step===4 && <div className="card" style={{textAlign:'center'}}><h2 style={{color:'#7CB342'}}>✅ {isForeign ? "Received" : "تم الاستلام"}</h2><p>{isForeign ? "We will contact you via WhatsApp" : "سيتم التواصل معك عبر الواتساب"}</p></div>}
+       {step===4 && <div className="card" style={{textAlign:'center'}}>
+      <h2 style={{color:'#7CB342'}}>✅ {isForeign ? "Received" : "تم الاستلام"}</h2>
+      <p>{isForeign ? "We will contact you via WhatsApp" : "سيتم التواصل معك عبر الواتساب"}</p>
+      <p style={{fontSize:'13px', color:'#666'}}>لو لم يتم تحويلك تلقائياً للواتساب اضغطي هنا:</p>
+      <a href={lastWaUrl} target="_blank" rel="noreferrer" style={{display:'inline-block', background:'#25D366', color:'white', padding:'14px 24px', borderRadius:'10px', textDecoration:'none', fontWeight:'bold', marginTop:'10px'}}>
+      📱 افتحي الواتساب الآن - Open WhatsApp
+      </a>
+      </div>}
     </div>
   );
 }
